@@ -1,9 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
+Premium<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NovaPay — Premium Crypto Payment Portal</title>
+    <title>NovaPay — Crypto Payment Portal</title>
 
     <!-- Bootstrap 5 CSS (via CDN) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -641,11 +640,7 @@
                 </div>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
-                <span class="d-none d-md-inline-flex align-items-center gap-1 badge rounded-pill text-bg-dark border border-secondary border-opacity-25 px-3 py-2 fw-medium" style="font-size: 0.72rem; color: #A7F3D0 !important;">
-                    <i class="bi bi-shield-lock-fill text-success"></i> Frontend Demo
-                </span>
-            </div>
+        
         </div>
     </header>
 
@@ -658,10 +653,10 @@
 
                 <!-- Step Tracker (Hidden on Screen 1) -->
                 <nav class="step-tracker d-none" id="stepTracker" aria-label="Payment Steps">
-                    <span class="step-pill" data-step="2">1. Recipient</span>
-                    <span class="step-pill" data-step="3">2. Gas Network</span>
-                    <span class="step-pill" data-step="4">3. Pay Gas Fee</span>
-                    <span class="step-pill" data-step="5">4. Timer</span>
+                    <span class="step-pill" data-step="2">1. </span>
+                    <span class="step-pill" data-step="3">2. </span>
+                    <span class="step-pill" data-step="4">3. </span>
+                    <span class="step-pill" data-step="5">5. </span>
                 </nav>
 
                 <!-- ==========================================================
@@ -687,7 +682,7 @@
                         </div>
 
                         <p class="text-muted mt-4 mb-0" style="font-size: 0.72rem;">
-                            <i class="bi bi-lock-fill text-success me-1"></i> TLS 1.3 Simulated Environment • Frontend Preview
+                            <i class="bi bi-lock-fill text-success me-1"></i> TLS 1.3 Simulated Environment •
                         </p>
                     </div>
                 </section>
@@ -889,17 +884,14 @@
                             STEP 3 OF 4
                         </span>
                         <h2 class="h4 fw-bold text-white mb-1">Gas Fee Payment Details</h2>
-                        <p class="text-secondary small mb-4">Send the configured gas fee to the agency wallet address using your selected network.</p>
+                        <p class="text-secondary small mb-4">Send the configured gas fee to the  wallet address using your selected network.</p>
 
-                        <div class="demo-banner mb-3">
-                            <i class="bi bi-info-circle-fill me-2"></i>
-                            <strong>Demo Configuration:</strong> Frontend preview only. Do not send real funds to placeholder addresses.
-                        </div>
+                        
 
                         <div class="detail-box mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 10, 18, 0.8) 100%);">
                             <div>
                                 <div class="detail-label" style="color: #6EE7B7;">Gas Fee Amount</div>
-                                <div class="h3 fw-bold text-white mb-0 font-mono" id="displayGasFeeAmount">0.00 USDT / TBD</div>
+                                <div class="h3 fw-bold text-white mb-0 font-mono" id="displayGasFeeAmount">9.50 Addressressletletncy / TBD</div>
                             </div>
                             <div class="text-end">
                                 <span class="badge rounded-pill px-3 py-2 fw-semibold font-mono" style="background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3);" id="displaySelectedCryptoBadge">
@@ -911,7 +903,7 @@
 
                         <div class="detail-box mb-3">
                             <div class="d-flex align-items-center justify-content-between mb-1">
-                                <div class="detail-label mb-0">Agency Wallet Address</div>
+                                <div class="detail-label mb-1"> wallet Address</div>
                                 <button type="button" class="btn btn-sm py-0 px-2" style="color: #6EE7B7; font-size: 0.78rem;" id="btnCopyAgencyAddress">
                                     <i class="bi bi-copy me-1"></i><span id="copyAgencyBtnLabel">Copy Address</span>
                                 </button>
@@ -922,9 +914,9 @@
                         <div class="detail-box mb-3 d-flex align-items-center justify-content-between">
                             <div>
                                 <div class="detail-label mb-0">Transaction Reference</div>
-                                <div class="font-mono small fw-semibold text-white" id="displayTxnRef">TXN-DEMO-8492</div>
+                                <div class="font-mono small fw-semibold text-white" id="displayTxnRef">TXN-REF-8492</div>
                             </div>
-                            <span class="badge rounded-pill text-bg-dark border border-secondary border-opacity-25 text-secondary" style="font-size: 0.68rem;">DEMO REF</span>
+                            <span class="badge rounded-pill text-bg-dark border border-secondary border-opacity-25 text-secondary" style="font-size: 0.68rem;"> REF</span>
                         </div>
 
                         <div class="mb-4">
@@ -974,14 +966,11 @@
 
                         <h2 class="h5 fw-bold text-white mt-3 mb-2">Complete Gas Fee Transfer</h2>
                         <p class="text-secondary small mb-3 px-md-3">
-                            Send the gas fee of <strong class="text-white font-mono" id="timerSummaryAmount">0.00 USDT / TBD</strong> via
+                            Send the gas fee of <strong class="text-white font-mono" id="timerSummaryAmount"> 9.50 USD/TBD</strong> via
                             <strong class="text-white" id="timerSummaryNetwork">TRC20</strong> to the agency wallet address configured in the previous step.
                         </p>
 
-                        <div class="demo-banner text-start mb-4">
-                            <i class="bi bi-info-circle-fill me-2"></i>
-                            <strong>Frontend Demonstration Only:</strong> This timer simulates a live payment window. No blockchain monitoring is active, and no transaction has been received.
-                        </div>
+                   
 
                         <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
                             <button type="button" class="btn btn-ghost-dark" id="btnBackToScreen4">
@@ -1010,12 +999,10 @@
 
     <footer class="py-3 text-center text-muted" style="font-size: 0.74rem; border-top: 1px solid rgba(148, 163, 184, 0.08);">
         <div class="container">
-            NovaPay Crypto Portal • Frontend UI Demonstration • Gas fees & wallet address reserved for manual configuration
+            NovaPay Crypto portal 
         </div>
     </footer>
-</div>
-
-<div class="loading-overlay" id="confirmLoadingOverlay" role="status" aria-live="polite">
+</dloading-overlay="loading-overlay" id="confirmLoadingOverlay" role="status" aria-live="polite">
     <div class="loader-orbit" style="width: 78px; height: 78px; margin: 0;">
         <div class="loader-ring"></div>
         <div class="loader-ring-inner" style="inset: 9px;"></div>
