@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaPay — Crypto Payment Portal</title>
+
+    <!-- Bootstrap 5 CSS (via CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #04070D;
+            --bg-navy: #070B14;
+            --bg-surface: rgba(13, 20, 34, 0.72);
+            --bg-surface-hover: rgba(18, 28, 48, 0.85);
+            --bg-input: rgba(6, 10, 18, 0.8);
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(16, 185, 129, 0.45);
+            --emerald-500: #10B981;
+            --emerald-600: #059669;
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --danger-500: #EF4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --warning-500: #F59E0B;
+            --warning-bg: rgba(245, 158, 11, 0.12);
+            --radius-card: 20px;
+            --radius-btn: 12px;
+            --radius-pill: 999px;
+            --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.14), transparent 70%),
+                radial-gradient(circle at 15% 85%, rgba(5, 150, 105, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 60%, rgba(15, 23, 42, 0.8), transparent 55%),
+                linear-gradient(180deg, var(--bg-navy) 0%, var(--bg-deep) 100%);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        h1, h2, h3, h4, h5, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+        .font-mono { font-family: var(--font-mono); }
+        .app-shell { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+        .portal-header {
+            background: rgba(7, 11, 20, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+        .agency-avatar-slot {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.06));
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--emerald-500); font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.04em; flex-shrink: 0; position: relative; overflow: hidden;
+            transition: all 0.25s ease;
+        }
+        .agency-avatar-slot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .agency-avatar-slot:hover { box-shadow: 0 0 18px var(--emerald-glow); }
+        .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald-500); box-shadow: 0 0 10px var(--emerald-500); display: inline-block; }
+        .step-tracker { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .step-pill {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.7rem;
+            border-radius: var(--radius-pill); font-size: 0.72rem; font-weight: 600;
+            color: var(--text-muted); background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-subtle); transition: all 0.3s ease;
+        }
+        .step-pill.active { color: #ECFDF5; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 0 16px rgba(16, 185, 129, 0.15); }
+        .step-pill.completed { color: var(--emerald-500); border-color: rgba(16, 185, 129, 0.25); }
+        .glass-card {
+            background: var(--bg-surface); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-subtle); border-radius: var(--radius-card);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            overflow: hidden; position: relative;
+        }
+        .glass-card::before {
+            content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.45), transparent);
+        }
+        .portal-screen { display: none; animation: screenFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .portal-screen.active { display: block; }
+        @keyframes screenFadeIn { from { opacity: 0; transform: translateY(14px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .btn-emerald {
+            background: linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%);
+            border: none; color: #022C22; font-weight: 700; font-size: 0.95rem;
+            padding: 0.85rem 1.5rem; border-radius: var(--radius-btn);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25); transition: all 0.22s ease;
+        }
+        .btn-emerald:hover:not(:disabled) { background: linear-gradient(135deg, #34D399 0%, var(--emerald-500) 100%); color: #022C22; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 185, 129, 0.38); }
+        .btn-ghost-dark { background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-subtle); color: var(--text-primary); font-weight: 600; font-size: 0.95rem; padding: 0.85rem 1.4rem; border-radius: var(--radius-btn); transition: all 0.2s ease; }
+        .btn-ghost-dark:hover { background: rgba(30, 41, 59, 0.85); border-color: rgba(148, 163, 184, 0.35); color: #FFFFFF; }
+        .btn-danger-soft { background: var(--danger-bg); border: 1px solid rgba(239, 68, 68, 0.35); color: #FCA5A5; font-weight: 600; font-size: 0.95rem; padding: 0.85rem 1.4rem; border-radius: var(--radius-btn); transition: all 0.2s ease; }
+        .btn-danger-soft:hover { background: rgba(239, 68, 68, 0.2); border-color: var(--danger-500); color: #FFFFFF; }
+        .loader-orbit { position: relative; width: 108px; height: 108px; margin: 0 auto 1.75rem; display: flex; align-items: center; justify-content: center; }
+        .loader-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(16, 185, 129, 0.14); border-top-color: var(--emerald-500); animation: spinRing 1.15s linear infinite; }
+        .loader-ring-inner { position: absolute; inset: 12px; border-radius: 50%; border: 2px solid rgba(148, 163, 184, 0.1); border-bottom-color: #34D399; animation: spinRingReverse 1.7s linear infinite; }
+        @keyframes spinRing { to { transform: rotate(360deg); } }
+        @keyframes spinRingReverse { to { transform: rotate(-360deg); } }
+        .loader-progress-track { height: 4px; background: rgba(148, 163, 184, 0.14); border-radius: 999px; overflow: hidden; max-width: 260px; margin: 1.25rem auto 0; }
+        .loader-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald-600), #34D399); border-radius: 999px; animation: fillProgress 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        @keyframes fillProgress { 0% { width: 8%; } 45% { width: 58%; } 85% { width: 92%; } 100% { width: 100%; } }
+        .detail-box { background: rgba(6, 10, 18, 0.58); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1rem 1.15rem; }
+        .detail-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; }
+        .detail-value { font-size: 0.96rem; font-weight: 600; color: var(--text-primary); word-break: break-all; }
+        .form-control-dark { background-color: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 12px; padding: 0.75rem 1rem; font-size: 0.92rem; transition: all 0.2s ease; }
+        .form-control-dark:focus { background-color: rgba(6, 10, 18, 0.95); border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16); color: #FFFFFF; outline: none; }
+        .form-control-dark::placeholder { color: var(--text-muted); }
+        .form-control-dark.is-invalid { border-color: var(--danger-500); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+        .form-control-dark.is-valid { border-color: var(--emerald-500); }
+        .crypto-card { background: rgba(8, 13, 24, 0.72); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 1.15rem; cursor: pointer; transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); position: relative; height: 100%; display: flex; align-items: center; gap: 0.95rem; }
+        .crypto-card:hover { background: var(--bg-surface-hover); border-color: rgba(16, 185, 129, 0.38); transform: translateY(-2px); }
+        .crypto-card.selected { background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(6, 10, 18, 0.9)); border-color: var(--emerald-500); box-shadow: 0 0 24px rgba(16, 185, 129, 0.16); }
+        .crypto-check { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: transparent; transition: all 0.2s ease; flex-shrink: 0; }
+        .crypto-card.selected .crypto-check { background: var(--emerald-500); border-color: var(--emerald-500); color: #022C22; }
+        .network-pill { flex: 1; background: rgba(6, 10, 18, 0.75); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 0.75rem 1rem; color: var(--text-secondary); font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.2s ease; text-align: center; }
+        .network-pill:hover { border-color: rgba(16, 185, 129, 0.45); color: #FFFFFF; }
+        .network-pill.active { background: rgba(16, 185, 129, 0.16); border-color: var(--emerald-500); color: #ECFDF5; box-shadow: 0 0 18px rgba(16, 185, 129, 0.15); }
+        .countdown-wrapper { position: relative; width: 210px; height: 210px; margin: 0 auto; }
+        .countdown-svg { transform: rotate(-90deg); width: 210px; height: 210px; }
+        .countdown-track { fill: none; stroke: rgba(148, 163, 184, 0.12); stroke-width: 8; }
+        .countdown-progress { fill: none; stroke: var(--emerald-500); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 565.48; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.3s ease; filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.45)); }
+        .countdown-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .countdown-digits { font-family: var(--font-mono); font-size: 2.35rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.04em; line-height: 1; }
+        .pulse-indicator { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald-500); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulseEmerald 1.8s infinite; display: inline-block; }
+        @keyframes pulseEmerald { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        .summary-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; font-size: 0.84rem; padding: 0.32rem 0; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
+        .summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .loading-overlay { position: fixed; inset: 0; background: rgba(4, 7, 13, 0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 2000; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; }
+        .loading-overlay.show { display: flex; animation: fadeInSimple 0.2s ease; }
+        @keyframes fadeInSimple { from { opacity: 0; } to { opacity: 1; } }
+        .portal-toast { background: rgba(11, 17, 32, 0.96); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--text-primary); border-radius: 14px; backdrop-filter: blur(12px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); }
+        @media (max-width: 576px) { .glass-card { border-radius: 16px; } .countdown-digits { font-size: 2rem; } .btn-emerald, .btn-ghost-dark, .btn-danger-soft { padding: 0.78rem 1.1rem; font-size: 0.9rem; } }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <header class="portal-header py-3">
+        <div class="container d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="agency-avatar-slot" id="agencyLogoSlot" title="NovaPay Logo">
+                    <img src="./nova.png" alt="NovaPay Logo" onerror="this.remove(); this.parentNode.innerHTML='<span>LOGO</span>';">
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="font-display fw-bold fs-6 text-white">NovaPay</span>
+                        <span class="brand-dot" aria-hidden="true"></span>
+                    </div>
+                    <div class="text-secondary" style="font-size: 0.72rem; letter-spacing: 0.03em;">
+                        Encrypted Crypto Checkout
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container flex-grow-1 d-flex flex-column justify-content-center py-4 py-md-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-11 col-md-9 col-lg-7 col-xl-6">
+
+                <nav class="step-tracker d-none" id="stepTracker" aria-label="Payment Steps">
+                    <span class="step-pill" data-step="2">1.</span>
+                    <span class="step-pill" data-step="3">2.</span>
+                    <span class="step-pill" data-step="4">3.</span>
+                    <span class="step-pill" data-step="5">4.</span>
+                    <span class="step-pill" data-step="6">5.</span>
+                </nav>
+
+                <!-- SCREEN 1: LOADING -->
+                <section id="screen-1" class="portal-screen active">
+                    <div class="glass-card p-5 text-center">
+                        <div class="loader-orbit">
+                            <div class="loader-ring"></div>
+                            <div class="loader-ring-inner"></div>
+                            <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="NovaPay Logo">
+                                <path d="M24 4L41 14V34L24 44L7 34V14L24 4Z" stroke="#10B981" stroke-width="2.5" fill="rgba(16, 185, 129, 0.12)"/>
+                                <path d="M24 13L33 18.5V29.5L24 35L15 29.5V18.5L24 13Z" fill="#10B981"/>
+                                <path d="M24 18L29 24L24 30L19 24L24 18Z" fill="#04070D"/>
+                            </svg>
+                        </div>
+                        <h1 class="h4 fw-bold text-white mb-2">Initializing Secure Portal</h1>
+                        <p class="text-secondary small mb-0" id="loaderStatusText">Securing payment session...</p>
+                        <div class="loader-progress-track"><div class="loader-progress-fill"></div></div>
+                        <p class="text-muted mt-4 mb-0" style="font-size: 0.72rem;">
+                            <i class="bi bi-lock-fill text-success me-1"></i> TLS 1.3 Simulated Environment
+                        </p>
+                    </div>
+                </section>
+
+                <!-- SCREEN 2 (STEP 1 OF 4): RECIPIENT DETAILS -->
+                <section id="screen-2" class="portal-screen">
+                    <div class="glass-card p-4 p-md-5">
+                        <div id="recipientMainView">
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div>
+                                    <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(16, 185, 129, 0.14); color: #6EE7B7; font-size: 0.7rem; letter-spacing: 0.05em;">
+                                        STEP 1 OF 4
+                                    </span>
+                                    <h2 class="h4 fw-bold text-white mb-1">Verify Recipient Details</h2>
+                                    <p class="text-secondary small mb-0">Confirm that the configured payment details match your order.</p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3 mb-4">
+                                <div class="detail-box text-center py-3" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(6, 10, 18, 0.85) 100%); border-color: rgba(16, 185, 129, 0.4); box-shadow: 0 0 24px rgba(16, 185, 129, 0.12);">
+                                    <div class="detail-label mb-1" style="color: #6EE7B7;">Payout Amount</div>
+                                    <div class="d-flex align-items-baseline justify-content-center gap-2 flex-wrap">
+                                        <span class="h2 fw-bold text-white mb-0 font-mono" id="displayRecipientAmount">250.00</span>
+                                        <span class="h6 fw-semibold mb-0 font-mono" style="color: #34D399;" id="displayRecipientAmountCrypto">USDT</span>
+                                    </div>
+                                    <div class="text-secondary small mt-1">Amount to be sent to the recipient below</div>
+                                </div>
+
+                                <div class="detail-box">
+                                    <div class="detail-label">Payer Name</div>
+                                    <div class="detail-value" id="displayPayerName">Alex Morgan</div>
+                                </div>
+
+                                <div class="detail-box">
+                                    <div class="detail-label">Recipient Wallet Address</div>
+                                    <div class="detail-value font-mono" style="color: #6EE7B7;" id="displayRecipientWallet">
+                                        [WALLET_ADDRESS_PLACEHOLDER]
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <div class="detail-box h-100">
+                                            <div class="detail-label">Cryptocurrency</div>
+                                            <div class="detail-value d-flex align-items-center gap-2" id="displayRecipientCrypto">USDT</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <div class="detail-box h-100">
+                                            <div class="detail-label">Blockchain Network</div>
+                                            <div class="detail-value" id="displayRecipientNetwork">TRC20</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column flex-sm-row gap-3">
+                                <button type="button" class="btn btn-danger-soft flex-fill order-2 order-sm-1" id="btnRejectDetails">
+                                    <i class="bi bi-x-circle me-2"></i>Reject
+                                </button>
+                                <button type="button" class="btn btn-emerald flex-fill order-1 order-sm-2" id="btnConfirmDetails">
+                                    <i class="bi bi-check2-circle me-2"></i>Confirm Details
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="recipientErrorView" class="d-none text-center py-2">
+                            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 72px; height: 72px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4);">
+                                <i class="bi bi-exclamation-triangle-fill text-danger fs-2"></i>
+                            </div>
+                            <h3 class="h5 fw-bold text-white mb-2">Details Verification Rejected</h3>
+                            <p class="text-secondary small mb-4 px-md-3">
+                                You have rejected the displayed payment recipient details. Contact the administrator to review and correct your payment information.
+                            </p>
+                            <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                                <button type="button" class="btn btn-ghost-dark" id="btnRetryFromReject">
+                                    <i class="bi bi-arrow-counterclockwise me-2"></i>Retry / Return
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCREEN 3 (STEP 2 OF 4): SELECT NETWORK -->
+                <section id="screen-3" class="portal-screen">
+                    <div class="glass-card p-4 p-md-5">
+                        <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(16, 185, 129, 0.14); color: #6EE7B7; font-size: 0.7rem; letter-spacing: 0.05em;">
+                            STEP 2 OF 4
+                        </span>
+                        <h2 class="h4 fw-bold text-white mb-1">Select Network to Pay Gas Fee</h2>
+                        <p class="text-secondary small mb-4">Choose the cryptocurrency and network you are most comfortable using to pay the network/gas fee.</p>
+
+                        <div class="row g-3 mb-4" id="cryptoGrid">
+                            <div class="col-12 col-sm-6">
+                                <div class="crypto-card" data-crypto="BTC" role="button" tabindex="0">
+                                    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                                        <circle cx="19" cy="19" r="19" fill="#F7931A" fill-opacity="0.16"/>
+                                        <circle cx="19" cy="19" r="18.25" stroke="#F7931A" stroke-opacity="0.45" stroke-width="1.5"/>
+                                        <path d="M24.5 16.4c.3-2-1.2-3.1-3.3-3.8l.7-2.7-1.6-.4-.7 2.6c-.4-.1-.9-.2-1.3-.3l.7-2.7-1.6-.4-.7 2.7c-.4-.1-.7-.2-1-.2l-2.2-.6-.4 1.7s1.2.3 1.2.3c.7.2.8.6.8 1l-.8 3.2c0 0 .1 0 .2.1h-.2l-1.1 4.5c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3l-.8 1.9 2.1.5c.4.1.8.2 1.2.3l-.7 2.8 1.6.4.7-2.7c.4.1.9.2 1.3.3l-.7 2.7 1.6.4.7-2.8c2.8.5 4.9.3 5.8-2.2.7-2 0-3.2-1.5-3.9 1.1-.3 1.9-1 2.1-2.5zm-3.7 5.2c-.5 2-3.9.9-5 .7l.9-3.6c1.1.3 4.6.8 4.1 2.9zm.5-5.3c-.5 1.8-3.3.9-4.2.7l.8-3.2c.9.2 3.9.6 3.4 2.5z" fill="#F7931A"/>
+                                    </svg>
+                                    <div>
+                                        <div class="fw-bold text-white lh-sm">Bitcoin</div>
+                                        <div class="text-secondary small font-mono">BTC</div>
+                                    </div>
+                                    <div class="crypto-check"><i class="bi bi-check-lg"></i></div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="crypto-card" data-crypto="USDT" role="button" tabindex="0">
+                                    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                                        <circle cx="19" cy="19" r="19" fill="#26A17B" fill-opacity="0.16"/>
+                                        <circle cx="19" cy="19" r="18.25" stroke="#26A17B" stroke-opacity="0.5" stroke-width="1.5"/>
+                                        <path d="M20.6 20.1v-.1c-.1 0-.7.1-1.6.1-.8 0-1.4-.1-1.6-.1v.1c-3.1-.1-5.4-.7-5.4-1.4s2.3-1.3 5.4-1.4v2.2c.2 0 .8.1 1.6.1.9 0 1.4-.1 1.6-.1v-2.2c3.1.1 5.4.7 5.4 1.4s-2.3 1.3-5.4 1.4zm0-3V15h4.5v-3.1H12.9V15h4.5v2.1c-3.6.2-6.3.9-6.3 1.8s2.7 1.6 6.3 1.8v6.4h3.2v-6.4c3.6-.2 6.3-.9 6.3-1.8s-2.7-1.6-6.3-1.8z" fill="#26A17B"/>
+                                    </svg>
+                                    <div>
+                                        <div class="fw-bold text-white lh-sm">Tether</div>
+                                        <div class="text-secondary small font-mono">USDT</div>
+                                    </div>
+                                    <div class="crypto-check"><i class="bi bi-check-lg"></i></div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="crypto-card" data-crypto="ETH" role="button" tabindex="0">
+                                    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                                        <circle cx="19" cy="19" r="19" fill="#627EEA" fill-opacity="0.16"/>
+                                        <circle cx="19" cy="19" r="18.25" stroke="#627EEA" stroke-opacity="0.45" stroke-width="1.5"/>
+                                        <path d="M19 8.5l-.2.6v13.7l.2.2 6.3-3.7L19 8.5z" fill="#8C9EFF"/>
+                                        <path d="M19 8.5L12.7 19.3l6.3 3.7V8.5z" fill="#C5CAE9"/>
+                                        <path d="M19 24.2l-.1.1v4.9l.1.3 6.3-8.9-6.3 3.6z" fill="#8C9EFF"/>
+                                        <path d="M19 29.5v-5.3l-6.3-3.6L19 29.5z" fill="#C5CAE9"/>
+                                    </svg>
+                                    <div>
+                                        <div class="fw-bold text-white lh-sm">Ethereum</div>
+                                        <div class="text-secondary small font-mono">ETH</div>
+                                    </div>
+                                    <div class="crypto-check"><i class="bi bi-check-lg"></i></div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="crypto-card" data-crypto="SOL" role="button" tabindex="0">
+                                    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+                                        <circle cx="19" cy="19" r="19" fill="#14F195" fill-opacity="0.14"/>
+                                        <circle cx="19" cy="19" r="18.25" stroke="#9945FF" stroke-opacity="0.45" stroke-width="1.5"/>
+                                        <path d="M12.5 23.8c.2-.2.4-.3.7-.3h13.6c.4 0 .6.5.3.8l-2.3 2.3c-.2.2-.4.3-.7.3H10.5c-.4 0-.6-.5-.3-.8l2.3-2.3zm0-11.2c.2-.2.4-.3.7-.3h13.6c.4 0 .6.5.3.8l-2.3 2.3c-.2.2-.4.3-.7.3H10.5c-.4 0-.6-.5-.3-.8l2.3-2.3zm12.3 5.6c-.2-.2-.4-.3-.7-.3H10.5c-.4 0-.6.5-.3.8l2.3 2.3c.2.2.4.3.7.3h13.6c.4 0 .6-.5.3-.8l-2.3-2.3z" fill="url(#solGrad)"/>
+                                        <defs>
+                                            <linearGradient id="solGrad" x1="10" y1="27" x2="27" y2="12" gradientUnits="userSpaceOnUse">
+                                                <stop stop-color="#9945FF"/>
+                                                <stop offset="1" stop-color="#14F195"/>
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                    <div>
+                                        <div class="fw-bold text-white lh-sm">Solana</div>
+                                        <div class="text-secondary small font-mono">SOL</div>
+                                    </div>
+                                    <div class="crypto-check"><i class="bi bi-check-lg"></i></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="usdtNetworkSection" class="mb-4 d-none">
+                            <label class="detail-label d-block mb-2">Select USDT Network for Gas Fee</label>
+                            <div class="d-flex gap-3">
+                                <button type="button" class="network-pill active" data-network="TRC20">
+                                    TRC20 <span class="d-block fw-normal text-secondary" style="font-size: 0.7rem;">Tron Network</span>
+                                </button>
+                                <button type="button" class="network-pill" data-network="ERC20">
+                                    ERC20 <span class="d-block fw-normal text-secondary" style="font-size: 0.7rem;">Ethereum Network</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="button" class="btn btn-ghost-dark" id="btnBackToScreen2">
+                                <i class="bi bi-arrow-left me-1"></i> Back
+                            </button>
+                            <button type="button" class="btn btn-emerald flex-fill" id="btnContinueToDetails">
+                                Continue to Gas Fee Details <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCREEN 4 (STEP 3 OF 4): GAS FEE PAYMENT DETAILS -->
+                <section id="screen-4" class="portal-screen">
+                    <div class="glass-card p-4 p-md-5">
+                        <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(16, 185, 129, 0.14); color: #6EE7B7; font-size: 0.7rem; letter-spacing: 0.05em;">
+                            STEP 3 OF 4
+                        </span>
+                        <h2 class="h4 fw-bold text-white mb-1">Gas Fee Payment Details</h2>
+                        <p class="text-secondary small mb-4">Send the configured gas fee to the wallet address using your selected network.</p>
+
+                        <div class="detail-box mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(6, 10, 18, 0.8) 100%);">
+                            <div>
+                                <div class="detail-label" style="color: #6EE7B7;">Gas Fee Amount</div>
+                                <div class="h3 fw-bold text-white mb-0 font-mono" id="displayGasFeeAmount">9.50 USDT / TBD</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge rounded-pill px-3 py-2 fw-semibold font-mono" style="background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3);" id="displaySelectedCryptoBadge">
+                                    PENDING
+                                </span>
+                                <div class="text-secondary small mt-1" id="displaySelectedNetworkText">Network: Not selected</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-box mb-3" id="walletPendingNotice">
+                            <div class="detail-label mb-1">Wallet Address</div>
+                            <div class="small text-secondary">
+                                Go back and select a cryptocurrency and network to reveal and align the receiving wallet address.
+                            </div>
+                        </div>
+
+                        <div class="detail-box mb-3 d-none" id="agencyWalletBox">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <div class="detail-label mb-1">Wallet Address</div>
+                                <button type="button" class="btn btn-sm py-0 px-2" style="color: #6EE7B7; font-size: 0.78rem;" id="btnCopyAgencyAddress">
+                                    <i class="bi bi-copy me-1"></i><span id="copyAgencyBtnLabel">Copy Address</span>
+                                </button>
+                            </div>
+                            <div class="font-mono small text-white text-break" id="displayAgencyWallet"></div>
+                        </div>
+
+                        <div class="detail-box mb-3 d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="detail-label mb-0">Transaction Reference</div>
+                                <div class="font-mono small fw-semibold text-white" id="displayTxnRef">TXN-REF-8492</div>
+                            </div>
+                            <span class="badge rounded-pill text-bg-dark border border-secondary border-opacity-25 text-secondary" style="font-size: 0.68rem;">REF</span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="customerEmailInput" class="form-label detail-label">Customer Email / Gmail</label>
+                            <div class="instep group">
+                                <span class="input-group-text border-end-0" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-muted); border-radius: 12px 0 0 12px;">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input type="email" class="form-control form-control-dark border-start-0" id="customerEmailInput" placeholder="name@gmail.com" autocomplete="email" style="border-radius: 0 12px 12px 0;">
+                            </div>
+                            <div class="invalid-feedback d-block mt-1 d-none" id="emailErrorMsg" style="font-size: 0.78rem;">
+                                Please enter a valid email address (e.g., name@gmail.com).
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3">
+                            <button type="button" class="btn btn-ghost-dark" id="btnBackToScreen3">
+                                <i class="bi bi-arrow-left me-1"></i> Back
+                            </button>
+                            <button type="button" class="btn btn-emerald flex-fill" id="btnProceedToTimer">
+                                Proceed to Payment Timer <i class="bi bi-clock ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SCREEN 5 (STEP 4 OF 4): TIMER, SUMMARY CARD & CANCEL PAYMENT -->
+                <section id="screen-5" class="portal-screen">
+                    <div class="glass-card p-4 p-md-5 text-center position-relative">
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);">
+                            <span class="pulse-indicator"></span>
+                            <span class="small fw-semibold" style="color: #6EE7B7;">Waiting for confirmation...</span>
+                        </div>
+
+                        <div class="countdown-wrapper my-3">
+                            <svg class="countdown-svg" viewBox="0 0 200 200">
+                                <circle class="countdown-track" cx="100" cy="100" r="90"></circle>
+                                <circle class="countdown-progress" id="countdownProgressCircle" cx="100" cy="100" r="90"></circle>
+                            </svg>
+                            <div class="countdown-center">
+                                <div class="countdown-digits" id="countdownTimerText">12:00</div>
+                                <div class="text-muted small mt-1">Time Remaining</div>
+                            </div>
+                        </div>
+
+                        <h2 class="h5 fw-bold text-white mt-3 mb-2">Complete Gas Fee Transfer</h2>
+                        <p class="text-secondary small mb-3 px-md-3">
+                            Send the gas fee of <strong class="text-white font-mono" id="timerSummaryAmount">9.50 USD/TBD</strong> via
+                            <strong class="text-white" id="timerSummaryNetwork">Not selected</strong> to the wallet address configured in the previous step to proceed.
+                        </p>
+
+                        <!-- SUMMARY CARD FROM STEP 1 (SCREEN 2) -->
+                        <div class="detail-box text-start mb-4">
+                            <div class="detail-label mb-2" style="color: #6EE7B7;">
+                                <i class="bi bi-receipt me-1"></i>Payout Summary
+                            </div>
+                            <div class="summary-row">
+                                <span class="text-secondary">Payout Amount</span>
+                                <span class="fw-bold text-white font-mono" id="summaryPayoutAmount">250.00 USDT</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="text-secondary">Payer Name</span>
+                                <span class="fw-semibold text-white" id="summaryPayerName">Alex Morgan</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="text-secondary">Recipient Wallet</span>
+                                <span class="font-mono small text-break text-end" style="color: #6EE7B7; max-width: 65%;" id="summaryRecipientWallet">[WALLET_ADDRESS_PLACEHOLDER]</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="text-secondary">Crypto / Network</span>
+                                <span class="fw-semibold text-white font-mono" id="summaryCryptoNetwork">USDT • TRC20</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                            <button type="button" class="btn btn-ghost-dark flex-fill" id="btnBackToScreen4">
+                                <i class="bi bi-arrow-left me-1"></i> Payment Details
+                            </button>
+                            <button type="button" class="btn btn-danger-soft flex-fill" id="btnCancelPayment">
+                                <i class="bi bi-x-circle me-1"></i> Cancel Payment
+                            </button>
+                        </div>
+
+                        <div id="expiredOverlay" class="d-none position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center p-4" style="background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(10px); z-index: 10;">
+                            <div class="mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 68px; height: 68px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);">
+                                <i class="bi bi-hourglass-bottom text-warning fs-2"></i>
+                            </div>
+                            <h3 class="h5 fw-bold text-white mb-2">Payment Session Expired</h3>
+                            <p class="text-secondary small mb-4">
+                                The 12-minute payment window has ended. Please restart the session to generate a fresh timer.
+                            </p>
+                            <button type="button" class="btn btn-emerald" id="btnRetryTimer">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Restart 12:00 Timer
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-3 text-center text-muted" style="font-size: 0.74rem; border-top: 1px solid rgba(148, 163, 184, 0.08);">
+        <div class="container">NovaPay Crypto portal</div>
+    </footer>
+</div>
+
+<div class="loading-overlay" id="confirmLoadingOverlay" role="status" aria-live="polite">
+    <div class="loader-orbit" style="width: 78px; height: 78px; margin: 0;">
+        <div class="loader-ring"></div>
+        <div class="loader-ring-inner" style="inset: 9px;"></div>
+        <i class="bi bi-shield-check text-success fs-4"></i>
+    </div>
+    <div class="text-white fw-semibold">Confirming recipient details...</div>
+    <div class="text-secondary small">Preparing payment methods</div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 2100;">
+    <div id="portalToast" class="toast portal-toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body d-flex align-items-center gap-2" id="portalToastBody">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <span>Copied to clipboard!</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    (function () {
+        'use strict';
+
+        const STORAGE_KEY = 'novapay_portal_settings_v2';
+        const TOTAL_COUNTDOWN_SECONDS = 12 * 60;
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 90;
+
+        // Logo image in the same root folder as index.html
+        const AGENCY_LOGO_SRC = './nova.png';
+
+        const DEFAULT_SETTINGS = {
+            payerName: 'Alex Morgan',
+            walletAddress: '[WALLET_ADDRESS_PLACEHOLDER]',
+            amount: '250.00',
+            crypto: 'USDT',
+            network: 'TRC20',
+            gasSelectionConfirmed: false,
+            gasCrypto: 'USDT',
+            gasNetwork: 'TRC20',
+            gasFeeAmount: '9.50 USDT / TBD',
+            // Separate receiving wallet address for each crypto & network
+            agencyWallets: {
+                BTC: 'YOUR_BTC_ADDRESS_HERE',
+                ETH: 'YOUR_ETH_ERC20_ADDRESS_HERE',
+                SOL: 'YOUR_SOL_ADDRESS_HERE',
+                USDT_TRC20: 'YOUR_USDT_TRC20_ADDRESS_HERE',
+                USDT_ERC20: 'YOUR_USDT_ERC20_ADDRESS_HERE'
+            },
+            email: '',
+            txnRef: generateDemoRef()
+        };
+
+        const DEFAULT_NETWORK_MAP = {
+            BTC: 'Bitcoin Mainnet',
+            USDT: 'TRC20',
+            ETH: 'Ethereum (ERC20)',
+            SOL: 'Solana Mainnet'
+        };
+
+        let state = loadSettings();
+        let countdownInterval = null;
+        let remainingSeconds = TOTAL_COUNTDOWN_SECONDS;
+        let timerStarted = false;
+        let currentScreen = 1;
+        let toastInstance = null;
+
+        function generateDemoRef() {
+            const digits = Math.floor(1000 + Math.random() * 9000);
+            return `TXN-DEMO-${digits}`;
+        }
+
+        function getActiveAgencyWallet() {
+            if (!state.gasSelectionConfirmed) return '';
+            const wallets = state.agencyWallets || DEFAULT_SETTINGS.agencyWallets;
+            if (state.gasCrypto === 'USDT') {
+                return state.gasNetwork === 'ERC20'
+                    ? wallets.USDT_ERC20
+                    : wallets.USDT_TRC20;
+            }
+            return wallets[state.gasCrypto] || '';
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...DEFAULT_SETTINGS,
+                        ...parsed,
+                        gasSelectionConfirmed: Boolean(parsed.gasSelectionConfirmed),
+                        agencyWallets: {
+                            ...DEFAULT_SETTINGS.agencyWallets,
+                            ...(parsed.agencyWallets || {})
+                        },
+                        txnRef: parsed.txnRef || generateDemoRef()
+                    };
+                }
+            } catch (err) {
+                console.warn('Could not read localStorage, using defaults:', err);
+            }
+            return {
+                ...DEFAULT_SETTINGS,
+                agencyWallets: { ...DEFAULT_SETTINGS.agencyWallets }
+            };
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.warn('Could not save to localStorage:', err);
+            }
+        }
+
+        function showToast(message, iconClass = 'bi-check-circle-fill text-success') {
+            const toastEl = document.getElementById('portalToast');
+            const bodyEl = document.getElementById('portalToastBody');
+            if (!toastEl || !bodyEl) return;
+            bodyEl.innerHTML = `<i class="bi ${iconClass}"></i><span>${message}</span>`;
+            if (!toastInstance) {
+                toastInstance = new bootstrap.Toast(toastEl, { delay: 2800 });
+            }
+            toastInstance.show();
+        }
+
+        function applyAgencyLogo() {
+            const slot = document.getElementById('agencyLogoSlot');
+            if (!slot || !AGENCY_LOGO_SRC) return;
+            const img = document.createElement('img');
+            img.src = AGENCY_LOGO_SRC;
+            img.alt = 'NovaPay Logo';
+            img.addEventListener('error', () => {
+                slot.innerHTML = '<span>LOGO</span>';
+            });
+            slot.innerHTML = '';
+            slot.appendChild(img);
+        }
+
+        function goToScreen(screenNumber) {
+            document.querySelectorAll('.portal-screen').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            const target = document.getElementById(`screen-${screenNumber}`);
+            if (target) {
+                target.classList.add('active');
+                currentScreen = screenNumber;
+            }
+
+            const tracker = document.getElementById('stepTracker');
+            if (screenNumber === 1) {
+                tracker.classList.add('d-none');
+            } else {
+                tracker.classList.remove('d-none');
+                tracker.querySelectorAll('.step-pill').forEach(pill => {
+                    const step = Number(pill.dataset.step);
+                    pill.classList.remove('active', 'completed');
+                    if (step === screenNumber) pill.classList.add('active');
+                    if (step < screenNumber) pill.classList.add('completed');
+                });
+            }
+
+            if (screenNumber === 5) {
+                startCountdown();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function syncUI() {
+            document.getElementById('displayRecipientAmount').textContent = state.amount;
+            document.getElementById('displayRecipientAmountCrypto').textContent = state.crypto;
+            document.getElementById('displayPayerName').textContent = state.payerName;
+            document.getElementById('displayRecipientWallet').textContent = state.walletAddress;
+            document.getElementById('displayRecipientCrypto').textContent = state.crypto;
+            document.getElementById('displayRecipientNetwork').textContent = state.network;
+
+            // Populate Step 4 (Screen 5) Payout Summary card
+            document.getElementById('summaryPayoutAmount').textContent = `${state.amount} ${state.crypto}`;
+            document.getElementById('summaryPayerName').textContent = state.payerName;
+            document.getElementById('summaryRecipientWallet').textContent = state.walletAddress;
+            document.getElementById('summaryCryptoNetwork').textContent = `${state.crypto} • ${state.network}`;
+
+            const confirmed = Boolean(state.gasSelectionConfirmed);
+
+            document.querySelectorAll('.crypto-card').forEach(card => {
+                card.classList.toggle('selected', confirmed && card.dataset.crypto === state.gasCrypto);
+            });
+
+            const usdtSection = document.getElementById('usdtNetworkSection');
+            if (confirmed && state.gasCrypto === 'USDT') {
+                usdtSection.classList.remove('d-none');
+                const normalizedNet = state.gasNetwork === 'ERC20' ? 'ERC20' : 'TRC20';
+                document.querySelectorAll('.network-pill').forEach(pill => {
+                    pill.classList.toggle('active', pill.dataset.network === normalizedNet);
+                });
+            } else {
+                usdtSection.classList.add('d-none');
+            }
+
+            document.getElementById('displaySelectedCryptoBadge').textContent = confirmed ? state.gasCrypto : 'PENDING';
+            document.getElementById('displaySelectedNetworkText').textContent = confirmed
+                ? `Network: ${state.gasNetwork}`
+                : 'Network: Not selected';
+            document.getElementById('displayTxnRef').textContent = state.txnRef;
+            document.getElementById('displayGasFeeAmount').textContent = state.gasFeeAmount;
+
+            const pendingNotice = document.getElementById('walletPendingNotice');
+            const walletBox = document.getElementById('agencyWalletBox');
+            const walletText = document.getElementById('displayAgencyWallet');
+            const activeWallet = getActiveAgencyWallet();
+
+            if (confirmed && activeWallet) {
+                pendingNotice.classList.add('d-none');
+                walletBox.classList.remove('d-none');
+                walletText.textContent = activeWallet;
+            } else {
+                walletBox.classList.add('d-none');
+                pendingNotice.classList.remove('d-none');
+                walletText.textContent = '';
+            }
+
+            const emailInput = document.getElementById('customerEmailInput');
+            if (emailInput && document.activeElement !== emailInput && state.email) {
+                emailInput.value = state.email;
+            }
+
+            document.getElementById('timerSummaryAmount').textContent = confirmed
+                ? `${state.gasFeeAmount} (${state.gasCrypto})`
+                : state.gasFeeAmount;
+            document.getElementById('timerSummaryNetwork').textContent = confirmed
+                ? state.gasNetwork
+                : 'Not selected';
+        }
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+        }
+
+        function copyTextToClipboard(text, labelId = 'copyAgencyBtnLabel', toastMessage = 'Wallet address copied to clipboard!') {
+            if (!text) {
+                showToast('Select a network first to reveal the wallet address.', 'bi-exclamation-circle-fill text-warning');
+                return;
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(() => onCopySuccess(labelId, toastMessage))
+                    .catch(() => fallbackCopy(text, labelId, toastMessage));
+            } else {
+                fallbackCopy(text, labelId, toastMessage);
+            }
+        }
+
+        function fallbackCopy(text, labelId, toastMessage) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            try {
+                document.execCommand('copy');
+                onCopySuccess(labelId, toastMessage);
+            } catch (err) {
+                showToast('Unable to copy automatically. Please copy manually.', 'bi-exclamation-circle-fill text-warning');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function onCopySuccess(labelId, toastMessage) {
+            const label = document.getElementById(labelId);
+            if (label) {
+                label.textContent = 'Copied!';
+                setTimeout(() => { label.textContent = 'Copy Address'; }, 2000);
+            }
+            showToast(toastMessage);
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+            const secs = String(remainingSeconds % 60).padStart(2, '0');
+            document.getElementById('countdownTimerText').textContent = `${mins}:${secs}`;
+
+            const circle = document.getElementById('countdownProgressCircle');
+            const progress = remainingSeconds / TOTAL_COUNTDOWN_SECONDS;
+            circle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+            circle.style.stroke = remainingSeconds <= 120 ? '#F59E0B' : '#10B981';
+        }
+
+        function startCountdown() {
+            if (remainingSeconds <= 0) {
+                document.getElementById('expiredOverlay').classList.remove('d-none');
+                updateTimerDisplay();
+                return;
+            }
+            document.getElementById('expiredOverlay').classList.add('d-none');
+            updateTimerDisplay();
+
+            // Do not create duplicate intervals if the timer is already running
+            if (countdownInterval) return;
+
+            timerStarted = true;
+            countdownInterval = setInterval(() => {
+                remainingSeconds -= 1;
+                if (remainingSeconds <= 0) {
+                    remainingSeconds = 0;
+                    updateTimerDisplay();
+                    stopCountdown();
+                    document.getElementById('expiredOverlay').classList.remove('d-none');
+                } else {
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function stopCountdown() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+        }
+
+        function resetCountdown() {
+            stopCountdown();
+            remainingSeconds = TOTAL_COUNTDOWN_SECONDS;
+            timerStarted = false;
+            updateTimerDisplay();
+        }
+
+        function bindEvents() {
+            document.getElementById('btnConfirmDetails').addEventListener('click', () => {
+                const overlay = document.getElementById('confirmLoadingOverlay');
+                overlay.classList.add('show');
+                setTimeout(() => {
+                    overlay.classList.remove('show');
+                    goToScreen(3);
+                }, 1500);
+            });
+
+            document.getElementById('btnRejectDetails').addEventListener('click', () => {
+                document.getElementById('recipientMainView').classList.add('d-none');
+                document.getElementById('recipientErrorView').classList.remove('d-none');
+                showToast('Details rejected. Please contact administrator.', 'bi-x-circle-fill text-danger');
+            });
+
+            document.getElementById('btnRetryFromReject').addEventListener('click', () => {
+                document.getElementById('recipientErrorView').classList.add('d-none');
+                document.getElementById('recipientMainView').classList.remove('d-none');
+            });
+
+            document.querySelectorAll('.crypto-card').forEach(card => {
+                const selectHandler = () => {
+                    const selectedCrypto = card.dataset.crypto;
+                    state.gasSelectionConfirmed = true;
+                    state.gasCrypto = selectedCrypto;
+                    state.gasNetwork = DEFAULT_NETWORK_MAP[selectedCrypto] || 'TRC20';
+                    saveSettings();
+                    syncUI();
+                };
+                card.addEventListener('click', selectHandler);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectHandler();
+                    }
+                });
+            });
+
+            document.querySelectorAll('.network-pill').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    state.gasSelectionConfirmed = true;
+                    state.gasCrypto = 'USDT';
+                    state.gasNetwork = pill.dataset.network;
+                    saveSettings();
+                    syncUI();
+                });
+            });
+
+            document.getElementById('btnBackToScreen2').addEventListener('click', () => goToScreen(2));
+            document.getElementById('btnContinueToDetails').addEventListener('click', () => {
+                if (!state.gasSelectionConfirmed) {
+                    showToast('Please select a cryptocurrency and network first.', 'bi-exclamation-triangle-fill text-warning');
+                    return;
+                }
+                goToScreen(4);
+            });
+
+            document.getElementById('btnCopyAgencyAddress').addEventListener('click', () => {
+                copyTextToClipboard(
+                    getActiveAgencyWallet(),
+                    'copyAgencyBtnLabel',
+                    'wallet address copied to clipboard!'
+                );
+            });
+
+            const emailInput = document.getElementById('customerEmailInput');
+            const emailError = document.getElementById('emailErrorMsg');
+            emailInput.addEventListener('input', () => {
+                const val = emailInput.value.trim();
+                state.email = val;
+                if (val.length === 0) {
+                    emailInput.classList.remove('is-valid', 'is-invalid');
+                    emailError.classList.add('d-none');
+                } else if (isValidEmail(val)) {
+                    emailInput.classList.remove('is-invalid');
+                    emailInput.classList.add('is-valid');
+                    emailError.classList.add('d-none');
+                } else {
+                    emailInput.classList.remove('is-valid');
+                    emailInput.classList.add('is-invalid');
+                    emailError.classList.remove('d-none');
+                }
+                saveSettings();
+            });
+
+            document.getElementById('btnBackToScreen3').addEventListener('click', () => goToScreen(3));
+            document.getElementById('btnProceedToTimer').addEventListener('click', () => {
+                if (!state.gasSelectionConfirmed) {
+                    showToast('Please select a network before starting the timer.', 'bi-exclamation-triangle-fill text-warning');
+                    goToScreen(3);
+                    return;
+                }
+                const val = emailInput.value.trim();
+                if (!isValidEmail(val)) {
+                    emailInput.classList.add('is-invalid');
+                    emailError.classList.remove('d-none');
+                    emailInput.focus();
+                    showToast('Please enter a valid email address to continue.', 'bi-exclamation-triangle-fill text-warning');
+                    return;
+                }
+                state.email = val;
+                saveSettings();
+                // Do not reset timer if already running
+                if (!timerStarted || remainingSeconds <= 0) {
+                    resetCountdown();
+                }
+                goToScreen(5);
+            });
+
+            document.getElementById('btnBackToScreen4').addEventListener('click', () => goToScreen(4));
+            document.getElementById('btnCancelPayment').addEventListener('click', () => {
+                resetCountdown();
+                state.gasSelectionConfirmed = false;
+                saveSettings();
+                syncUI();
+                goToScreen(2);
+                showToast('Payment canceled.', 'bi-x-circle-fill text-danger');
+            });
+            document.getElementById('btnRetryTimer').addEventListener('click', () => {
+                resetCountdown();
+                startCountdown();
+                showToast('Countdown restarted to 12:00');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyAgencyLogo();
+            syncUI();
+            bindEvents();
+
+            setTimeout(() => {
+                if (currentScreen === 1) {
+                    goToScreen(2);
+                }
+            }, 2500);
+        });
+    })();
+</script>
+
+</body>
+</html>
+wallet
