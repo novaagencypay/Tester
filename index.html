@@ -168,11 +168,12 @@
 <body>
 
 <div class="app-shell">
+    <!-- HEADER -->
     <header class="portal-header py-3">
         <div class="container d-flex align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-3">
                 <div class="agency-avatar-slot" id="agencyLogoSlot" title="NovaPay Logo">
-                    <img src="nova.png" alt="NovaPay Logo" onerror="this.remove(); this.parentNode.innerHTML='<span>LOGO</span>';">
+                    <img src="nova.png" alt="NovaPay Logo" onerror="var p=this.parentNode; if(p) p.innerHTML='<span>LOGO</span>';">
                 </div>
                 <div>
                     <div class="d-flex align-items-center gap-2">
@@ -196,7 +197,7 @@
                     <span class="step-pill" data-step="3">2.</span>
                     <span class="step-pill" data-step="4">3.</span>
                     <span class="step-pill" data-step="5">4.</span>
-                    <span class="step-pill" data-step="6">5.</span>
+                     <span class="step-pill" data-step="6">5.</span>
                 </nav>
 
                 <!-- SCREEN 1: LOADING -->
@@ -334,7 +335,8 @@
                                         <div class="fw-bold text-white lh-sm">Tether</div>
                                         <div class="text-secondary small font-mono">USDT</div>
                                     </div>
-                                    <div class="crypto-check"><i class="bi bi-check-lg"></i></paymestep                            </div>
+                                    <div class="crypto-check"><i class="bi bi-check-lg"></i></div>
+                                </div>
                             </div>
                             <div class="col-12 col-sm-6">
                                 <div class="crypto-card" data-crypto="ETH" role="button" tabindex="0">
@@ -464,7 +466,7 @@
                                 <i class="bi bi-arrow-left me-1"></i> Back
                             </button>
                             <button type="button" class="btn btn-emerald flex-fill" id="btnProceedToTimer">
-                                Confirm paMorgan'i class="bi bi-clock ms-1"></i>
+                                Confirm Payment <i class="bi bi-clock ms-1"></i>
                             </button>
                         </div>
                     </div>
@@ -551,6 +553,7 @@
     </footer>
 </div>
 
+<!-- CONFIRM DETAILS LOADING OVERLAY -->
 <div class="loading-overlay" id="confirmLoadingOverlay" role="status" aria-live="polite">
     <div class="loader-orbit" style="width: 78px; height: 78px; margin: 0;">
         <div class="loader-ring"></div>
@@ -561,33 +564,37 @@
     <div class="text-secondary small">Preparing payment methods</div>
 </div>
 
+<!-- TOAST NOTIFICATION -->
 <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 2100;">
     <div id="portalToast" class="toast portal-toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
             <div class="toast-body d-flex align-items-center gap-2" id="portalToastBody">
                 <i class="bi bi-check-circle-fill text-success"></i>
-                <span>Copied to clipboard!</span>
+                <span>Wallet address copied to clipboard!</span>
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
     </div>
 </div>
 
+<!-- Bootstrap 5 JS Bundle -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     (function () {
         'use strict';
 
+        // Bump version number whenever you update DEFAULT_SETTINGS so browsers refresh cached values
         const STORAGE_KEY = 'novapay_portal_settings_v3';
         const TOTAL_COUNTDOWN_SECONDS = 12 * 60;
         const RING_CIRCUMFERENCE = 2 * Math.PI * 90;
 
-        // Logo image in the same root folder as index.html
+        // Logo image located in the same root folder as index.html
         const AGENCY_LOGO_SRC = 'nova.png';
 
+        // Edit recipient details and wallet addresses here
         const DEFAULT_SETTINGS = {
-            payerName: 'CodeReem Baci',
+            payerName: 'Alex Morgan',
             walletAddress: '[WALLET_ADDRESS_PLACEHOLDER]',
             amount: '250.00',
             crypto: 'USDT',
@@ -596,7 +603,6 @@
             gasCrypto: 'USDT',
             gasNetwork: 'TRC20',
             gasFeeAmount: '9.50 USDT / TBD',
-            // Separate receiving wallet address for each crypto & network
             agencyWallets: {
                 BTC: 'YOUR_BTC_ADDRESS_HERE',
                 ETH: 'YOUR_ETH_ERC20_ADDRESS_HERE',
@@ -868,6 +874,7 @@
             document.getElementById('expiredOverlay').classList.add('d-none');
             updateTimerDisplay();
 
+            // Persistent timer: do not restart if already running
             if (countdownInterval) return;
 
             timerStarted = true;
